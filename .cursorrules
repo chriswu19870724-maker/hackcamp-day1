@@ -1,0 +1,63 @@
+# Hackcamp day1-onchain-hello — Cursor Rules
+
+## Tech Stack
+- Runtime: Node.js >= 20 LTS
+- Language: TypeScript with strict mode (`"strict": true` in tsconfig)
+- Blockchain client: viem >= 2.x only — never suggest ethers.js v5 or web3.js
+- HTTP: native `fetch` only — never install or suggest axios
+- Runner: `tsx` for dev (`npm start`), `tsc` for production build
+
+## TypeScript Conventions
+- Always enable strict mode; never use `any` — prefer `unknown` and narrow with type guards
+- Use `type` imports where possible: `import { type Address } from 'viem'`
+- Name variables descriptively — no single-letter names (e.g. `s`, `t`, `r`, `e`)
+  - ❌ `catch (e)`, `rows.map((r) => ...)`, `pad(s, width)`
+  - ✅ `catch (error)`, `rows.map((row) => ...)`, `padEnd(text, width)`
+- Prefer `interface` for object shapes, `type` for unions/aliases
+
+## Error Handling
+Every external call (RPC, REST API, ENS resolution) must be wrapped in try/catch:
+- Always log a human-readable message with context
+- Always include `error instanceof Error ? error.message : error` — never log the raw object alone
+- Return `null` or a typed fallback on failure; don't let one failure crash the whole script
+
+```typescript
+// ✅ GOOD
+try {
+  const response = await fetch(url);
+  if (!response.ok) {
+    console.error(`  ⚠  API returned ${response.status} ${response.statusText}`);
+    return null;
+  }
+} catch (error) {
+  console.error('  ⚠  Request failed:', error instanceof Error ? error.message : error);
+  return null;
+}
+
+// ❌ BAD
+const data = await fetch(url).then(r => r.json()); // no error handling
+```
+
+## Output Style
+- Never `console.log` a raw object or JSON — always format it for humans
+- Use box/table rendering for multi-field results (Unicode box-drawing chars: ╭ ─ ╮ │ ├ ┤ ╰ ╯ ┼)
+- Column widths must be computed dynamically from actual data — no hardcoded padding
+- Monetary values: `toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })`
+- ETH balances: use `formatEther` from viem, then `parseFloat(...).toFixed(4)`
+- Fatal errors: log message and call `process.exit(1)`
+
+## Project Structure
+```
+src/index.ts   ← entry point
+dist/          ← tsc output (gitignore this)
+.env           ← secrets (gitignore this); load with dotenv/config
+```
+
+## Concurrency
+- Fire independent async calls together with `Promise.all` — don't await them serially
+- Per-item failures inside `Promise.all` must be caught inside the callback, not outside
+
+## RPC / API Endpoints
+- Default RPC: `https://ethereum-rpc.publicnode.com` (free, no key needed)
+- Default price feed: CoinGecko free API — `https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd`
+  - CryptoCompare now requires an API key — do not use it without one
