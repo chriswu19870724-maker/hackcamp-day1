@@ -5,8 +5,6 @@
 > **项目速览**  
 > AgentGuard 是 AI Agent 和链上资金之间的运行时防火墙，每次支付上链前都要先过策略检查。  
 > **4 类检查**：预算、白名单、动作类型、风险等级，共同决定 `ALLOW / DENY / ESCALATE`。
->
-> Request ID: `5bb2394a-dd1d-4bdc-819d-a107cf7fa2d7`
 
 ## 1. 一句话
 
