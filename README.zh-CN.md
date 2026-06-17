@@ -10,17 +10,20 @@
 
 ## 1. 一句话
 
-**你的 Agent 有钱包了。你知道它能花多少钱吗？**
+**1个坏提示词，就可能让 Agent花错钱。**
 
-AgentGuard 位于 AI Agent 和链上资金之间。每一次支付、转账或 x402 调用，在触碰钱包前都会被标记为 `ALLOW`、`DENY` 或 `ESCALATE`。
+AgentGuard 是 AI Agent 和链上钱包之间的行动防火墙。每次花钱前，系统都会先判断：允许 / 拒绝 / 需要人工确认。
 
 ## 2. Problem & Solution
 
-现在已经有 3 类工具让 Agent 具备真实行动能力：AgentKit 让 Agent 拥有钱包，x402 让 Agent 调用付费 API，Dune 让 Agent 读取链上数据。但大多数 Agent 仍然缺少一个预算和风控层。
+AgentKit、x402、elizaOS 让 AI Agent 可以拥有钱包、调用付费 API、执行链上动作。但开发者很快会遇到一个现实问题：
 
-一个错误 prompt，就可能让 Agent 花错钱。
+我敢不敢让 Agent 自己花钱？
 
-AgentGuard 解决这个问题。它把每个 Agent 动作都放进同一条执行链路：**Intent -> Policy Check -> Execution -> Audit Receipt**。用户可以设置每日预算、单笔上限、允许收款人、允许动作类型，以及可选的 Dune 数据触发条件。检查通过，AgentKit 在 Base Sepolia 上执行支付；检查失败，AgentGuard 拦截动作，并在同一个社交线程里说明原因。
+如果没有控制层，Agent 可能因为一句错误提示词超预算付款、调用错误服务，或者给未知地址转账。
+
+AgentGuard 的做法很直接：
+Agent 不能直接碰钱包。它必须先生成一个结构化行动意图，再交给策略防火墙检查。系统会检查每日预算、单笔上限、收款白名单、动作类型和 Dune 数据条件。通过后，才交给 Coinbase AgentKit 执行。失败时，系统会拦截，并告诉用户为什么。
 
 ## 3. Demo
 
